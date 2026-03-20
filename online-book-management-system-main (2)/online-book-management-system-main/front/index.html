@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookHub | Book Management</title>
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2c3e50;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #34495e;
+            --success: #2ecc71;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background-color: var(--secondary);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--light);
+        }
+
+        .logo span {
+            color: var(--primary);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav ul li {
+            margin-left: 1.5rem;
+        }
+
+        nav ul li a {
+            color: var(--light);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 0.8rem;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+
+        nav ul li a:hover {
+            background-color: var(--primary);
+        }
+
+        nav ul li a.active {
+            background-color: var(--primary);
+        }
+
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+        }
+
+        .menu-toggle span {
+            height: 3px;
+            width: 25px;
+            background-color: white;
+            margin: 3px 0;
+            transition: var(--transition);
+        }
+
+        main {
+            min-height: calc(100vh - 140px);
+            padding: 2rem 0;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 4rem 2rem;
+            text-align: center;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .section-heading {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--secondary);
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .section-heading:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background-color: var(--primary);
+        }
+
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .book-card {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .book-cover {
+            height: 220px;
+            background: var(--light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .book-cover-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .book-cover-placeholder {
+            color: var(--dark);
+            font-weight: bold;
+            text-align: center;
+            padding: 1rem;
+            background: linear-gradient(135deg, #3498db, #2c3e50);
+            color: white;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .book-info {
+            padding: 1.5rem;
+        }
+
+        .book-title {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--secondary);
+        }
+
+        .book-author {
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        .book-category {
+            display: inline-block;
+            background-color: var(--light);
+            color: var(--dark);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .available {
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .unavailable {
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .form-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .btn:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-block {
+            display: block;
+            width: 100%;
+        }
+
+        .search-bar {
+            display: flex;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+
+        .search-bar input {
+            flex: 1;
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        .search-bar button {
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+        }
+
+        .users-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            display: block;
+        }
+
+        .users-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .user-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--primary);
+        }
+
+        .user-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .user-name {
+            color: var(--secondary);
+            margin: 0;
+            font-size: 1.4rem;
+        }
+
+        .user-details {
+            margin-bottom: 1.5rem;
+        }
+
+        .user-detail {
+            margin: 0.5rem 0;
+            color: #555;
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-view {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.7rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            flex: 2;
+        }
+
+        .btn-delete {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 0.7rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .btn-delete-book {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            nav ul {
+                margin-top: 1rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            nav ul li {
+                margin: 0.5rem;
+            }
+
+            .menu-toggle {
+                display: flex;
+                position: absolute;
+                top: 1rem;
+                right: 1rem;
+            }
+
+            nav ul {
+                display: none;
+                width: 100%;
+                flex-direction: column;
+            }
+
+            nav ul.show {
+                display: flex;
+            }
+
+            .hero {
+                padding: 2rem 1rem;
+            }
+
+            .users-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .user-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">Book<span>Hub</span></div>
+            <div class="menu-toggle" id="menuToggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <nav>
+                <ul id="navMenu">
+                    <li><a href="#" class="nav-link active" data-page="home">Home</a></li>
+                    <li><a href="#" class="nav-link" data-page="books">Books</a></li>
+                    <li><a href="#" class="nav-link" data-page="add-book">Add Book</a></li>
+                    <li><a href="#" class="nav-link" data-page="search">Search</a></li>
+                    <li><a href="#" class="nav-link" data-page="users">Register</a></li>
+                    <li><a href="#" class="nav-link" data-page="users-management">Users</a></li>
+                    <li><a href="#" class="nav-link" data-page="about">About</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section id="home" class="page active">
+            <div class="hero">
+                <h1>Welcome to BookHub</h1>
+                <p>Manage your book collection with our easy-to-use system</p>
+            </div>
+            
+            <h2 class="section-heading">Featured Books</h2>
+            <div class="books-grid" id="featuredBooks"></div>
+        </section>
+
+        <section id="books" class="page">
+            <h2 class="section-heading">All Books</h2>
+            <div class="books-grid" id="allBooks"></div>
+        </section>
+
+        <section id="add-book" class="page">
+            <h2 class="section-heading">Add New Book</h2>
+            <div class="form-container">
+                <form id="addBookForm">
+                    <div class="form-group">
+                        <label for="title">Book Title</label>
+                        <input type="text" id="title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="author">Author</label>
+                        <input type="text" id="author" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <select id="category" required>
+                            <option value="">Select Category</option>
+                            <option value="Fiction">Fiction</option>
+                            <option value="Non-Fiction">Non-Fiction</option>
+                            <option value="Science">Science</option>
+                            <option value="Technology">Technology</option>
+                            <option value="Fantasy">Fantasy</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea id="description"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="availability">Availability</label>
+                        <select id="availability" required>
+                            <option value="available">Available</option>
+                            <option value="unavailable">Unavailable</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-block">Add Book</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="search" class="page">
+            <h2 class="section-heading">Search Books</h2>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search by title or author">
+                <button class="btn" id="searchBtn">Search</button>
+            </div>
+            <div class="books-grid" id="searchResults"></div>
+        </section>
+
+        <section id="users" class="page">
+            <h2 class="section-heading">User Registration</h2>
+            <div class="form-container">
+                <form id="userForm">
+                    <div class="form-group">
+                        <label for="userName">Full Name</label>
+                        <input type="text" id="userName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="userEmail">Email</label>
+                        <input type="email" id="userEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="userPhone">Phone</label>
+                        <input type="tel" id="userPhone">
+                    </div>
+                    <div class="form-group">
+                        <label for="userDob">Date of Birth</label>
+                        <input type="date" id="userDob">
+                    </div>
+                    <div class="form-group">
+                        <label for="userAddress">Address</label>
+                        <textarea id="userAddress" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="userGender">Gender</label>
+                        <select id="userGender">
+                            <option value="">Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-block">Register User</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="users-management" class="page">
+            <h2 class="section-heading">Registered Users</h2>
+            
+            <div class="users-stats">
+                <div class="stat-card">
+                    <span class="stat-number" id="totalUsers">0</span>
+                    <span>Total Users</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="maleUsers">0</span>
+                    <span>Male Users</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="femaleUsers">0</span>
+                    <span>Female Users</span>
+                </div>
+            </div>
+
+            <div class="users-grid" id="usersList"></div>
+        </section>
+
+        <section id="about" class="page">
+            <h2 class="section-heading">About BookHub</h2>
+            <div class="form-container">
+                <p>BookHub is a book management system that helps you organize your book collection and track user registrations.</p>
+                <p>You can add books, search through your collection, register users, and manage your library efficiently.</p>
+                <p>This system is built using modern web technologies and provides a simple interface for book management.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>BookHub - Book Management System</p>
+        </div>
+    </footer>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:3000';
+
+        const navLinks = document.querySelectorAll('.nav-link');
+        const pages = document.querySelectorAll('.page');
+        const menuToggle = document.getElementById('menuToggle');
+        const navMenu = document.getElementById('navMenu');
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadBooks();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const pageId = this.getAttribute('data-page');
+                    switchPage(pageId);
+                    
+                    navLinks.forEach(link => link.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    if (navMenu.classList.contains('show')) {
+                        navMenu.classList.remove('show');
+                    }
+                });
+            });
+            
+            menuToggle.addEventListener('click', function() {
+                navMenu.classList.toggle('show');
+            });
+            
+            document.getElementById('addBookForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addNewBook();
+            });
+            
+            document.getElementById('userForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                registerUser();
+            });
+            
+            document.getElementById('searchBtn').addEventListener('click', performSearch);
+            document.getElementById('searchInput').addEventListener('keyup', function(e) {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+        }
+
+        function switchPage(pageId) {
+            pages.forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+            
+            if (pageId === 'books') {
+                loadBooks();
+            } else if (pageId === 'users-management') {
+                loadUsersManagement();
+            }
+        }
+
+        async function loadBooks() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/books`);
+                const books = await response.json();
+                
+                displayFeaturedBooks(books);
+                displayAllBooks(books);
+            } catch (error) {
+                console.error('Error loading books:', error);
+                document.getElementById('featuredBooks').innerHTML = '<p>Error loading books</p>';
+                document.getElementById('allBooks').innerHTML = '<p>Error loading books</p>';
+            }
+        }
+
+        function displayFeaturedBooks(books) {
+            const featuredBooksContainer = document.getElementById('featuredBooks');
+            featuredBooksContainer.innerHTML = '';
+            
+            const availableBooks = books.filter(book => book.availability === 'available');
+            const featuredBooks = availableBooks.slice(0, 4);
+            
+            if (featuredBooks.length === 0) {
+                featuredBooksContainer.innerHTML = '<p>No featured books</p>';
+                return;
+            }
+            
+            featuredBooks.forEach(book => {
+                const bookCard = createBookCard(book, false);
+                featuredBooksContainer.appendChild(bookCard);
+            });
+        }
+
+        function displayAllBooks(books) {
+            const allBooksContainer = document.getElementById('allBooks');
+            allBooksContainer.innerHTML = '';
+            
+            if (books.length === 0) {
+                allBooksContainer.innerHTML = '<p>No books found</p>';
+                return;
+            }
+            
+            books.forEach(book => {
+                const bookCard = createBookCard(book, true);
+                allBooksContainer.appendChild(bookCard);
+            });
+        }
+
+        function createBookCard(book, showDeleteButton) {
+            const card = document.createElement('div');
+            card.className = 'book-card';
+            
+            let deleteButton = '';
+            if (showDeleteButton) {
+                deleteButton = `<button class="btn-delete-book" onclick="deleteBook(${book.id}, '${book.title}')">Delete Book</button>`;
+            }
+            
+            const coverContent = book.cover_url 
+                ? `<img src="${book.cover_url}" alt="${book.title}" class="book-cover-image">`
+                : `<div class="book-cover-placeholder">${book.title}</div>`;
+            
+            card.innerHTML = `
+                <div class="book-cover">
+                    ${coverContent}
+                </div>
+                <div class="book-info">
+                    <h3 class="book-title">${book.title}</h3>
+                    <p class="book-author">by ${book.author}</p>
+                    <span class="book-category">${book.category}</span>
+                    <div>
+                        <span class="${book.availability === 'available' ? 'available' : 'unavailable'}">
+                            ${book.availability === 'available' ? 'Available' : 'Checked Out'}
+                        </span>
+                    </div>
+                    ${deleteButton}
+                </div>
+            `;
+            
+            return card;
+        }
+
+        async function addNewBook() {
+            const title = document.getElementById('title').value;
+            const author = document.getElementById('author').value;
+            const category = document.getElementById('category').value;
+            const description = document.getElementById('description').value;
+            const availability = document.getElementById('availability').value;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/books`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        title,
+                        author,
+                        category,
+                        description,
+                        availability
+                    })
+                });
+                
+                if (response.ok) {
+                    alert('Book added successfully');
+                    document.getElementById('addBookForm').reset();
+                    loadBooks();
+                    switchPage('books');
+                    navLinks.forEach(link => link.classList.remove('active'));
+                    document.querySelector('[data-page="books"]').classList.add('active');
+                } else {
+                    alert('Failed to add book');
+                }
+                
+            } catch (error) {
+                console.error('Error adding book:', error);
+                alert('Failed to add book');
+            }
+        }
+
+        async function deleteBook(bookId, bookTitle) {
+            if (!confirm(`Delete "${bookTitle}"?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/books/${bookId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    alert('Book deleted');
+                    loadBooks();
+                } else {
+                    alert('Failed to delete book');
+                }
+                
+            } catch (error) {
+                console.error('Error deleting book:', error);
+                alert('Failed to delete book');
+            }
+        }
+
+        async function performSearch() {
+            const query = document.getElementById('searchInput').value.trim();
+            
+            if (query === '') {
+                document.getElementById('searchResults').innerHTML = '<p>Enter search term</p>';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/books/search?query=${encodeURIComponent(query)}`);
+                const results = await response.json();
+                
+                const searchResultsContainer = document.getElementById('searchResults');
+                searchResultsContainer.innerHTML = '';
+                
+                if (results.length === 0) {
+                    searchResultsContainer.innerHTML = '<p>No books found</p>';
+                    return;
+                }
+                
+                results.forEach(book => {
+                    const bookCard = createBookCard(book, true);
+                    searchResultsContainer.appendChild(bookCard);
+                });
+            } catch (error) {
+                console.error('Error searching books:', error);
+                alert('Search failed');
+            }
+        }
+
+        async function loadUsersManagement() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/users`);
+                const users = await response.json();
+                displayUsersManagement(users);
+                updateUserStats(users);
+            } catch (error) {
+                console.error('Error loading users:', error);
+                alert('Failed to load users');
+            }
+        }
+
+        function displayUsersManagement(users) {
+            const usersList = document.getElementById('usersList');
+            
+            if (users.length === 0) {
+                usersList.innerHTML = '<p>No users registered</p>';
+                return;
+            }
+            
+            usersList.innerHTML = users.map(user => `
+                <div class="user-card">
+                    <div class="user-header">
+                        <h3 class="user-name">${user.name}</h3>
+                    </div>
+                    
+                    <div class="user-details">
+                        <div class="user-detail">Email: ${user.email}</div>
+                        ${user.phone ? `<div class="user-detail">Phone: ${user.phone}</div>` : ''}
+                        ${user.dob ? `<div class="user-detail">Birth Date: ${new Date(user.dob).toLocaleDateString()}</div>` : ''}
+                        ${user.gender ? `<div class="user-detail">Gender: ${user.gender}</div>` : ''}
+                        <div class="user-detail">Joined: ${new Date(user.created_at).toLocaleDateString()}</div>
+                    </div>
+                    
+                    <div class="user-actions">
+                        <button class="btn-view">View Profile</button>
+                        <button class="btn-delete" onclick="deleteUser(${user.id}, '${user.name}')">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateUserStats(users) {
+            const totalUsers = users.length;
+            const maleUsers = users.filter(user => user.gender === 'Male').length;
+            const femaleUsers = users.filter(user => user.gender === 'Female').length;
+            
+            document.getElementById('totalUsers').textContent = totalUsers;
+            document.getElementById('maleUsers').textContent = maleUsers;
+            document.getElementById('femaleUsers').textContent = femaleUsers;
+        }
+
+        async function deleteUser(userId, userName) {
+            if (!confirm(`Delete user "${userName}"?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/users/${userId}`, {
+                    method: 'DELETE'
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok && result.success) {
+                    alert('User deleted');
+                    loadUsersManagement();
+                } else {
+                    alert('Failed to delete user');
+                }
+                
+            } catch (error) {
+                console.error('Error deleting user:', error);
+                alert('Failed to delete user');
+            }
+        }
+
+        async function registerUser() {
+            const userData = {
+                name: document.getElementById('userName').value,
+                email: document.getElementById('userEmail').value,
+                phone: document.getElementById('userPhone').value,
+                dob: document.getElementById('userDob').value,
+                address: document.getElementById('userAddress').value,
+                gender: document.getElementById('userGender').value
+            };
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/users`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(userData)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok && result.success) {
+                    alert('User registered');
+                    document.getElementById('userForm').reset();
+                    loadUsersManagement();
+                } else {
+                    alert(result.error || 'Registration failed');
+                }
+                
+            } catch (error) {
+                console.error('Error registering user:', error);
+                alert('Registration failed');
+            }
+        }
+    </script>
+</body>
+</html>
